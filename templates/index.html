@@ -1,11 +1,29 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow</title>
-</head>
-<body>
-    <h1>Welcome to TaskFlow</h1>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Welcome - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="text-center space-y-8 max-w-2xl mx-auto">
+    
+    <!-- Hero Section & Typography -->
+    <div class="space-y-4">
+        <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
+            Now Live for Your Internship Project 🚀
+        </span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Manage Your Tasks <span class="text-blue-600">Efficiently</span>
+        </h1>
+        <p class="text-base md:text-lg text-slate-500 max-w-xl mx-auto font-normal leading-relaxed">
+            Stay organized, increase productivity, and never miss another deadline with our intuitive tracker.
+        </p>
+    </div>
+
+    <!-- Interactive/CTA Button -->
+    <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-4">
+        <button class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg shadow-blue-500/10 hover:shadow-blue-500/20 hover:-translate-y-0.5 transition duration-200 text-base">
+            Get Started
+        </button>
+    </div>
+
+</div>
+{% endblock %}
