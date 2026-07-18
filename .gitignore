@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 database.db
 .env
+# Ignore local SQLite database files
+database/taskflow.db
