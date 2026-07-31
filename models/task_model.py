@@ -45,3 +45,48 @@ class TaskModel:
         """
         query = "DELETE FROM tasks WHERE id = ? AND user_id = ?;"
         return DatabaseConnection.execute_query(query, (task_id, user_id), commit=True)
+    
+    @staticmethod
+    def get_task_counts(user_id):
+        """
+        Fetches summary analytics counters for the dashboard cards.
+        """
+        query = """
+            SELECT 
+                COUNT(*) as total,
+                SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                SUM(CASE WHEN status = 'Pending' THEN 1 ELSE 0 END) as pending
+            FROM tasks WHERE user_id = ?;
+        """
+        results = DatabaseConnection.execute_query(query, (user_id,))
+        # Default to zeroes if no records exist yet
+        if results and results[0]['total'] > 0:
+            return results[0]
+        return {'total': 0, 'completed': 0, 'pending': 0}
+
+    @staticmethod
+    def filter_and_search_tasks(user_id, search_term=None, status_filter=None, priority_filter=None):
+        """
+        Dynamically constructs a SQL query to filter and search a user's tasks.
+        """
+        # Base query
+        query = "SELECT * FROM tasks WHERE user_id = ?"
+        params = [user_id]
+
+        # Dynamically append search criteria
+        if search_term:
+            query += " AND title LIKE ?"
+            params.append(f"%{search_term}%")
+            
+        if status_filter:
+            query += " AND status = ?"
+            params.append(status_filter)
+            
+        if priority_filter:
+            query += " AND priority = ?"
+            params.append(priority_filter)
+
+        # Sort by creation date
+        query += " ORDER BY created_at DESC;"
+        
+        return DatabaseConnection.execute_query(query, tuple(params))

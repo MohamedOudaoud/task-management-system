@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TaskFlow{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  
+  <!-- Flash Alert System Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="p-3 text-xs font-medium rounded-lg border flex items-center gap-2 {% if category == 'success' %}bg-emerald-50 text-emerald-600 border-emerald-200{% else %}bg-rose-50 text-rose-600 border-rose-200{% endif %}">
+          <i data-lucide="{% if category == 'success' %}check-circle-2{% else %}alert-circle{% endif %}" class="w-4 h-4 shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- Analytics Metric Counters Block -->
+  <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- Total Tasks -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Total Stored Tasks</span>
+        <p class="text-3xl font-extrabold text-slate-900 mt-1">{{ stats.total }}</p>
+      </div>
+      <div class="p-3 bg-slate-50 border border-slate-100 rounded-xl text-slate-400">
+        <i data-lucide="tag" class="w-5 h-5"></i>
+      </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Pending Progress</span>
+        <p class="text-3xl font-extrabold text-amber-600 mt-1">{{ stats.pending }}</p>
+      </div>
+      <div class="p-3 bg-amber-50 border border-amber-100 rounded-xl text-amber-600">
+        <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+      </div>
+    </div>
+
+    <!-- Completed Tasks -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Completed Work</span>
+        <p class="text-3xl font-extrabold text-emerald-600 mt-1">{{ stats.completed }}</p>
+      </div>
+      <div class="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-emerald-600">
+        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search controls & Creation Forms Layout Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+    
+    <!-- Create New Task Panel Block -->
+    <form action="{{ url_for('tasks.add_task') }}" method="POST" class="bg-white p-5 rounded-xl border border-slate-200/80 shadow-sm space-y-4">
+      <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+        <i data-lucide="plus" class="w-4 h-4 text-indigo-600"></i>
+        <h3 class="text-sm md:text-base font-semibold text-slate-800">Add New Task</h3>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Task Title *</label>
+        <input 
+          type="text" 
+          name="title" 
+          required 
+          placeholder="e.g. Complete task component"
+          class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Description</label>
+        <textarea 
+          name="description" 
+          rows="2" 
+          placeholder="Add details or context..."
+          class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Priority</label>
+          <select name="priority" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Category</label>
+          <select name="category" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+            <option value="Personal">Personal</option>
+            <option value="Work">Work</option>
+            <option value="Academic">Academic</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Due Date</label>
+        <input 
+          type="date" 
+          name="due_date" 
+          class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+        />
+      </div>
+
+      <button 
+        type="submit" 
+        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm transition-all duration-150 inline-flex items-center justify-center gap-2"
+      >
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>Save Task</span>
+      </button>
+    </form>
+
+    <!-- Search Inputs Filters & Task List Block -->
+    <div class="md:col-span-2 space-y-4">
+      
+      <!-- Filter Form Panel -->
+      <form action="{{ url_for('dashboard') }}" method="GET" class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <div class="sm:col-span-2 relative">
+          <input 
+            type="text" 
+            name="search" 
+            value="{{ current_search }}" 
+            placeholder="Search titles..." 
+            class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+          />
+        </div>
+
+        <select name="priority" class="px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all">
+          <option value="">All Priorities</option>
+          <option value="Low" {% if current_priority == 'Low' %}selected{% endif %}>Low</option>
+          <option value="Medium" {% if current_priority == 'Medium' %}selected{% endif %}>Medium</option>
+          <option value="High" {% if current_priority == 'High' %}selected{% endif %}>High</option>
+        </select>
+
+        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs px-4 py-2 rounded-lg transition-all duration-150 inline-flex items-center justify-center gap-1.5">
+          <i data-lucide="search" class="w-3.5 h-3.5"></i>
+          <span>Apply</span>
+        </button>
+      </form>
+
+      <!-- Dynamic Tasks Listing Loop -->
+      <div class="space-y-3">
+        {% if tasks %}
+          {% for task in tasks %}
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm hover:border-slate-300 transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h4 class="text-sm font-semibold text-slate-800 {% if task.status == 'Completed' %}line-through text-slate-400{% endif %}">
+                    {{ task.title }}
+                  </h4>
+
+                  <!-- Priority Badges -->
+                  {% if task.priority == 'High' %}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+                      High
+                    </span>
+                  {% elif task.priority == 'Medium' %}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-600 border border-amber-200">
+                      Medium
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                      Low
+                    </span>
+                  {% endif %}
+
+                  <!-- Category Tag -->
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-600 border border-indigo-200">
+                    <i data-lucide="tag" class="w-3 h-3"></i>
+                    {{ task.category }}
+                  </span>
+                </div>
+
+                <p class="text-sm font-normal text-slate-600 leading-relaxed max-w-md">
+                  {{ task.description or "No description provided." }}
+                </p>
+
+                {% if task.due_date %}
+                  <p class="text-[11px] font-medium text-slate-400 inline-flex items-center gap-1">
+                    <i data-lucide="calendar" class="w-3 h-3"></i>
+                    <span>Due: {{ task.due_date }}</span>
+                  </p>
+                {% endif %}
+              </div>
+              
+              <!-- Interaction Trigger Actions -->
+              <div class="flex items-center gap-2 shrink-0">
+                <form action="{{ url_for('tasks.update_task_status', task_id=task.id) }}" method="POST">
+                  <input type="hidden" name="title" value="{{ task.title }}">
+                  <input type="hidden" name="description" value="{{ task.description }}">
+                  <input type="hidden" name="priority" value="{{ task.priority }}">
+                  <input type="hidden" name="category" value="{{ task.category }}">
+                  <input type="hidden" name="due_date" value="{{ task.due_date }}">
+                  
+                  {% if task.status == 'Pending' %}
+                    <input type="hidden" name="status" value="Completed">
+                    <button type="submit" class="bg-white hover:bg-emerald-50 text-emerald-600 border border-emerald-200 font-medium text-xs px-3 py-1.5 rounded-lg transition-all duration-150 inline-flex items-center gap-1">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                      <span>Done</span>
+                    </button>
+                  {% else %}
+                    <input type="hidden" name="status" value="Pending">
+                    <button type="submit" class="bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200 font-medium text-xs px-3 py-1.5 rounded-lg transition-all duration-150 inline-flex items-center gap-1">
+                      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                      <span>Reopen</span>
+                    </button>
+                  {% endif %}
+                </form>
+
+                <a 
+                  href="{{ url_for('tasks.delete_task', task_id=task.id) }}" 
+                  onclick="return confirm('Delete this task permanently?')" 
+                  class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-medium text-xs px-3 py-1.5 rounded-lg transition-all duration-150 inline-flex items-center gap-1"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>Delete</span>
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="bg-white p-8 rounded-xl border border-slate-200/80 shadow-sm text-center">
+            <p class="text-slate-400 text-sm font-medium">No items found matching your list filters. Add some above!</p>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Interactive JS Script Tag preserves existing references if present -->
+<!-- <script src="{{ url_for('static', filename='js/tasks.js') }}"></script> -->
+{% endblock %}

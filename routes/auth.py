@@ -48,7 +48,6 @@ def login():
             # Store user info in the Flask session cookie
             session['user_id'] = user['id']
             session['username'] = user['username']
-            flash(f"Welcome back, {user['username']}!", "success")
             return redirect(url_for('dashboard')) # We will create this route next
         else:
             flash("Invalid email or password!", "error")
